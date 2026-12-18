@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sk shek’s entreprise</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F5C54">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#FBFCFA;--ink:#10302D;--mute:#5B7571;--line:#D5E0DC;--brand:#0F5C54;--on:#fff;--sun:#F2B632;--om:#FF7900;--card:#fff;--other:#E4ECE9}
+@media (prefers-color-scheme:dark){:root{--bg:#10211F;--ink:#E7F1EE;--mute:#8FAAA5;--line:#23403C;--brand:#2FA597;--on:#06201D;--card:#16302D;--other:#1D3835}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app,#auth{height:100dvh;max-width:520px;margin:auto;display:flex;flex-direction:column}
+#auth{padding:28px 22px;justify-content:center;gap:10px}
+#app{display:none}
+h1{margin:0;font-size:24px;letter-spacing:-.02em}
+header{padding:calc(14px + env(safe-area-inset-top,0px)) 20px 8px}
+header small{color:var(--brand);font-weight:800;font-size:13px}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+main{flex:1;overflow-y:auto;padding:6px 20px 16px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.card b{display:block;font-size:15px}.card span,.card p{color:var(--mute);font-size:13px;margin:2px 0 0}
+.row{display:flex;align-items:center;gap:12px}.grow{flex:1;min-width:0}
+.dot{width:38px;height:38px;border-radius:50%;background:var(--brand);color:var(--on);display:grid;place-items:center;font-weight:800;flex:none}
+h2{font-size:16px;margin:18px 0 8px}
+input[type=text],input[type=email],input[type=password],input[type=number]{width:100%;font:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:11px 16px;background:var(--brand);color:var(--on);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:none;color:var(--brand);border:1px solid var(--brand)}
+.btn[disabled],.btn.off{opacity:.45;pointer-events:none}
+.btn.om{background:var(--om);color:#1b0d00;width:100%;margin-top:14px;padding:14px;font-size:16px}
+.err{color:#C0392B;font-size:14px;min-height:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#2a1f00;font-weight:600}
+.chat{display:flex;flex-direction:column;gap:8px}
+.msg{max-width:80%;padding:9px 12px;border-radius:16px;background:var(--other);font-size:14px;overflow-wrap:anywhere}
+.msg small{display:block;color:var(--mute);font-size:11px;margin-bottom:2px}
+.msg.me{align-self:flex-end;background:var(--brand);color:var(--on)}.msg.me small{color:inherit;opacity:.8}
+#envoi{display:none;gap:8px;padding:10px 20px;border-top:1px solid var(--line)}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.toggle input{width:20px;height:20px;accent-color:var(--brand)}
+audio{width:100%;margin:6px 0 10px}
+.note{background:var(--sun);color:#2a1f00;border-radius:12px;padding:12px;font-size:14px;margin-top:12px;display:none}
+nav{display:flex;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;border:0;color:var(--mute);font:inherit;font-size:12px;padding:8px 2px;cursor:pointer}
+nav button[aria-selected=true]{color:var(--brand);font-weight:800}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<div id="auth">
+<small style="color:var(--brand);font-weight:800">Sk shek’s entreprise</small>
+<h1>Bienvenue</h1>
+<p style="color:var(--mute);margin:0 0 8px">Crée ton compte ou connecte-toi pour rejoindre la communauté.</p>
+<input type="text" id="nom" placeholder="Ton nom (pour créer un compte)" autocomplete="name">
+<input type="email" id="mail" placeholder="Adresse e-mail" autocomplete="email">
+<input type="password" id="mdp" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password">
+<div class="err" id="err" role="alert"></div>
+<button class="btn" id="bIn">Me connecter</button>
+<button class="btn alt" id="bUp">Créer mon compte</button>
+</div>
+
+<div id="app">
+<header><small>Sk shek’s entreprise</small><h1 id="titre">Actualités</h1><p id="sous"></p></header>
+<main>
+<section id="actu" class="on"><div id="listeActu"></div></section>
+<section id="chat"><div class="chat" id="fil"></div></section>
+<section id="plat">
+<div id="listePlat"></div>
+<h2>Mon profil</h2>
+<input type="text" id="pNom" placeholder="Mon nom" aria-label="Nom affiché">
+<label class="toggle">Notifications des nouveautés<input type="checkbox" id="pNotif" checked></label>
+<label class="toggle">Notifications de la discussion<input type="checkbox" id="pChat"></label>
+<div class="row" style="margin-top:12px"><button class="btn" id="pSave">Enregistrer</button><button class="btn alt" id="pOut">Me déconnecter</button></div>
+<div class="err" id="pMsg" style="color:var(--brand)"></div>
+</section>
+<section id="don">
+<p style="margin:6px 0">Choisis un montant pour me soutenir.</p>
+<div class="chips" id="montants"><button class="chip" aria-pressed="false">1 000 FC</button><button class="chip" aria-pressed="true">5 000 FC</button><button class="chip" aria-pressed="false">10 000 FC</button><button class="chip" aria-pressed="false">2 $</button></div>
+<h2>Moyen de paiement</h2>
+<div class="chips" id="moyens"><button class="chip" aria-pressed="true">Orange Money</button><button class="chip" aria-pressed="false">Autre mobile money</button><button class="chip" aria-pressed="false">Carte bancaire</button></div>
+<button class="btn om" id="payer">Envoyer mon soutien</button>
+<div class="note" id="note" role="status">Le paiement sera activé très bientôt. Merci pour ton envie de me soutenir !</div>
+</section>
+<section id="mus"><div id="listeMus"></div></section>
+</main>
+<form id="envoi" onsubmit="return false"><input type="text" id="texte" maxlength="500" placeholder="Écris un message" aria-label="Message"><button class="btn" id="go" type="button">Envoyer</button></form>
+<nav role="tablist">
+<button role="tab" data-s="actu" aria-selected="true">Actualités</button>
+<button role="tab" data-s="chat" aria-selected="false">Discussion</button>
+<button role="tab" data-s="plat" aria-selected="false">Plateformes</button>
+<button role="tab" data-s="don" aria-selected="false">Soutenir</button>
+<button role="tab" data-s="mus" aria-selected="false">Musique</button>
+</nav>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDpEsJVxFvC4ySK3fjw7XajT4Lo9gKCFYk",
+  authDomain: "sk-sheks-entreprise.firebaseapp.com",
+  projectId: "sk-sheks-entreprise",
+  storageBucket: "sk-sheks-entreprise.firebasestorage.app",
+  messagingSenderId: "858440225154",
+  appId: "1:858440225154:web:9449dd5cb373b56331bf9b"
+};
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const $ = s => document.querySelector(s);
+const T = {actu:["Actualités","Les nouveautés, au même endroit"],chat:["Discussion","Parle avec toute la communauté"],plat:["Plateformes","Où me trouver, et ton profil"],don:["Soutenir","Chaque geste compte"],mus:["Musique","Mes morceaux, rien que pour toi"]};
+const ERR = {"auth/invalid-email":"Adresse e-mail invalide.","auth/weak-password":"Mot de passe trop court (6 caractères minimum).","auth/email-already-in-use":"Cette adresse est déjà utilisée.","auth/invalid-credential":"E-mail ou mot de passe incorrect.","auth/missing-password":"Écris ton mot de passe."};
+function el(tag, cls, txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function card(titre, sous, lettre, bouton){
+  const c=el("div","card"), r=el("div","row");
+  r.append(el("div","dot",lettre||"•"));
+  const g=el("div","grow");g.append(el("b","",titre));if(sous)g.append(el("span","",sous));r.append(g);
+  if(bouton)r.append(bouton);c.append(r);return c;
+}
+let user=null, unsub=null, data={actualites:[],plateformes:[],musique:[]};
+
+function render(){
+  const a=$("#listeActu");a.replaceChildren();
+  if(!data.actualites.length)a.append(el("p","", "Pas encore d’actualité."));
+  data.actualites.forEach(x=>{const c=el("div","card");c.append(el("b","",x.titre));if(x.texte)c.append(el("p","",x.texte));if(x.date)c.append(el("span","",x.date));a.append(c)});
+  const p=$("#listePlat");p.replaceChildren(el("h2","","Me retrouver"));
+  data.plateformes.forEach(x=>{const b=el("a","btn"+(x.url?"":" off"),x.url?"Ouvrir":"Bientôt");if(x.url){b.href=x.url;b.target="_blank";b.rel="noopener"}p.append(card(x.nom,x.description,(x.nom||"?")[0].toUpperCase(),b))});
+  const m=$("#listeMus");m.replaceChildren();
+  if(!data.musique.length)m.append(el("p","","Les morceaux arrivent bientôt."));
+  data.musique.forEach(x=>{const c=el("div","card");c.append(el("b","",x.titre));const au=el("audio");au.controls=true;au.preload="none";au.src=x.fichier;c.append(au);m.append(c)});
+}
+fetch("donnees.json").then(r=>r.json()).then(d=>{data=Object.assign(data,d);render()}).catch(()=>render());
+
+function show(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.s===id));
+  $("#titre").textContent=T[id][0];$("#sous").textContent=T[id][1];
+  $("#envoi").style.display=id==="chat"?"flex":"none";
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.s));
+show("actu");
+
+function groupe(id){document.querySelectorAll("#"+id+" .chip").forEach(c=>c.onclick=()=>{document.querySelectorAll("#"+id+" .chip").forEach(x=>x.setAttribute("aria-pressed","false"));c.setAttribute("aria-pressed","true")})}
+groupe("montants");groupe("moyens");
+$("#payer").onclick=()=>{$("#note").style.display="block"};
+
+async function entrer(fn){
+  $("#err").textContent="";
+  try{await fn()}catch(e){$("#err").textContent=ERR[e.code]||"Une erreur est survenue. Réessaie."}
+}
+$("#bIn").onclick=()=>entrer(()=>signInWithEmailAndPassword(auth,$("#mail").value.trim(),$("#mdp").value));
+$("#bUp").onclick=()=>entrer(async()=>{
+  const n=$("#nom").value.trim();if(!n){$("#err").textContent="Écris ton nom pour créer un compte.";return}
+  const r=await createUserWithEmailAndPassword(auth,$("#mail").value.trim(),$("#mdp").value);
+  await updateProfile(r.user,{displayName:n});
+  await setDoc(doc(db,"users",r.user.uid),{name:n,notif:true,chat:false});
+  $("#pNom").value=n;
+});
+
+onAuthStateChanged(auth,async u=>{
+  user=u;
+  $("#auth").style.display=u?"none":"flex";
+  $("#app").style.display=u?"flex":"none";
+  if(unsub){unsub();unsub=null}
+  if(!u)return;
+  $("#pNom").value=u.displayName||"";
+  try{const s=await getDoc(doc(db,"users",u.uid));if(s.exists()){const d=s.data();$("#pNotif").checked=!!d.notif;$("#pChat").checked=!!d.chat;if(d.name)$("#pNom").value=d.name}}catch(e){}
+  const q=query(collection(db,"messages"),orderBy("createdAt","desc"),limit(100));
+  unsub=onSnapshot(q,snap=>{
+    const f=$("#fil");f.replaceChildren();
+    snap.docs.reverse().forEach(d=>{const x=d.data();const m=el("div","msg"+(x.uid===u.uid?" me":""));m.append(el("small","",x.name||"Anonyme"));m.append(document.createTextNode(x.text));f.append(m)});
+    f.lastChild&&f.lastChild.scrollIntoView({block:"end"});
+  },()=>{});
+});
+
+async function envoyer(){
+  const i=$("#texte"),v=i.value.trim();if(!v||!user)return;
+  i.value="";
+  try{await addDoc(collection(db,"messages"),{uid:user.uid,name:user.displayName||"Anonyme",text:v,createdAt:serverTimestamp()})}catch(e){i.value=v}
+}
+$("#go").onclick=envoyer;
+$("#texte").onkeydown=e=>{if(e.key==="Enter")envoyer()};
+
+$("#pSave").onclick=async()=>{
+  const n=$("#pNom").value.trim();if(!n||!user)return;
+  try{
+    await updateProfile(user,{displayName:n});
+    await setDoc(doc(db,"users",user.uid),{name:n,notif:$("#pNotif").checked,chat:$("#pChat").checked});
+    $("#pMsg").textContent="Profil enregistré.";
+  }catch(e){$("#pMsg").textContent="Impossible d’enregistrer. Réessaie."}
+};
+$("#pOut").onclick=()=>signOut(auth);
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
