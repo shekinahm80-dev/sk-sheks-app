@@ -1,0 +1,12 @@
+{
+  "actualites": [
+    {"titre": "Bienvenue dans l’application Sk shek’s entreprise", "texte": "Merci de rejoindre la communauté !", "date": "13 décembre 2026"}
+  ],
+  "plateformes": [
+    {"nom": "YouTube", "description": "Vidéos et clips", "url": ""},
+    {"nom": "TikTok", "description": "Directs et extraits", "url": ""},
+    {"nom": "Instagram", "description": "Photos et stories", "url": ""},
+    {"nom": "Facebook", "description": "Page officielle", "url": ""}
+  ],
+  "musique": []
+}
